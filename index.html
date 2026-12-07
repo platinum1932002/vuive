@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ê, chơi chút không? 🌷</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:grid;place-items:center;
+ padding:20px;font-family:Arial,sans-serif;color:#393047;
+ background:linear-gradient(135deg,#ffe1ee,#e9e3ff,#e0f7ff);
+}
+.card{
+ width:100%;max-width:520px;background:#ffffffdf;
+ padding:35px 25px;border-radius:28px;text-align:center;
+ box-shadow:0 15px 50px #8470a533;
+}
+.tag{background:#ffe3ef;color:#c34b7b;padding:8px 15px;border-radius:30px;font-size:12px}
+h1{font-size:34px;margin:25px 0 15px}
+p{color:#777;line-height:1.6}
+.emoji{font-size:55px;margin:15px}
+button{
+ border:0;border-radius:14px;padding:14px 18px;
+ font-size:16px;font-weight:bold;cursor:pointer;
+ transition:.2s;
+}
+button:hover{transform:scale(1.03)}
+.primary{background:linear-gradient(120deg,#ff79a9,#9279e9);color:white}
+.answer{
+ display:block;width:100%;margin:10px 0;
+ background:#f2edff;color:#55486e;text-align:left;
+}
+.answer:hover{background:#ffe5f0}
+.hidden{display:none}
+#feedback{color:#9b65b9;font-weight:bold;min-height:25px;margin:15px}
+.progress{height:8px;background:#eee;border-radius:10px;margin:20px 0}
+.bar{height:100%;width:0;background:#ff79a9;border-radius:10px}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<section id="start">
+ <div class="emoji">👀</div>
+ <span class="tag">MỘT THỬ THÁCH NHỎ</span>
+ <h1>Ê, có rảnh<br>chơi chút không?</h1>
+ <p>Không bán hàng, không đa cấp.<br>Chỉ có vài câu hỏi hơi nhảm thôi 😌</p>
+ <button class="primary" onclick="startGame()">Triển luôn 🚀</button>
+ <p style="font-size:12px">Thời gian: khoảng 1 phút</p>
+</section>
+
+<section id="game" class="hidden">
+ <span class="tag" id="counter"></span>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="emoji" id="emoji">🤔</div>
+ <h1 id="question"></h1>
+ <div id="answers"></div>
+ <div id="feedback"></div>
+</section>
+
+<section id="result" class="hidden">
+ <div class="emoji">🏆</div>
+ <span class="tag">HOÀN THÀNH NHIỆM VỤ</span>
+ <h1>Giỏi quá trời!</h1>
+ <p id="resultText"></p>
+ <button class="primary" onclick="location.reload()">Chơi lại 🔄</button>
+ <p>Cảm ơn cậu đã ghé qua chiếc web hơi bất ổn này :))</p>
+</section>
+
+</div>
+
+<script>
+const questions=[
+ {
+ emoji:"🍕",
+ q:"Nếu được chọn đồ ăn ngay lúc này?",
+ a:["Trà sữa, chân ái 🧋","Gà rán 🍗","Ăn gì cũng được, miễn có người bao 😎","Pizza là số 1 🍕"]
+ },
+ {
+ emoji:"🦥",
+ q:"Ngày nghỉ lý tưởng của cậu?",
+ a:["Ngủ đến khi vũ trụ gọi dậy 😴","Đi chơi đâu đó 🚗","Ở nhà xem phim 🍿","Tùy tâm trạng :))"]
+ },
+ {
+ emoji:"💬",
+ q:"Nếu ai đó nhắn 'ê' thì cậu thường?",
+ a:["Gì đó?","Để đó rồi quên luôn 🥲","Xem trước, suy nghĩ sau","Nhắn lại 'ê' cho công bằng"]
+ },
+ {
+ emoji:"🧠",
+ q:"Chọn một siêu năng lực vô dụng:",
+ a:["Biết hôm nay ăn gì","Dịch tiếng mèo 🐈","Ngủ 5 phút tỉnh cả ngày","Tìm đồ thất lạc"]
+ },
+ {
+ emoji:"🎉",
+ q:"Đánh giá mini game này nào?",
+ a:["Cũng cuốn phết 😎","Hơi nhảm nhưng vui :))","Ai làm mà có tâm dữ vậy","10 điểm vì quá tuyệt 🤡"]
+ }
+];
+
+let current=0;
+let score=0;
+
+function startGame(){
+ document.getElementById("start").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ showQuestion();
+}
+
+function showQuestion(){
+ let q=questions[current];
+ document.getElementById("counter").textContent=
+ "CÂU "+(current+1)+" / "+questions.length;
+ document.getElementById("bar").style.width=
+ (current/questions.length*100)+"%";
+ document.getElementById("emoji").textContent=q.emoji;
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("feedback").textContent="";
+ let area=document.getElementById("answers");
+ area.innerHTML="";
+
+ q.a.forEach((answer,i)=>{
+  let btn=document.createElement("button");
+  btn.className="answer";
+  btn.textContent=answer;
+  btn.onclick=()=>choose(i);
+  area.appendChild(btn);
+ });
+}
+
+function choose(choice){
+ score+=choice+1;
+ document.getElementById("feedback").textContent=
+ ["Câu trả lời thú vị đấy 😂","Oke, đã ghi nhận 😎","Haha, hợp lý! 🤣","Ủa, bất ngờ nha 👀"][choice];
+
+ document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+
+ setTimeout(()=>{
+  current++;
+  if(current<questions.length){
+   showQuestion();
+  }else{
+   finish();
+  }
+ },800);
+}
+
+function finish(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("bar").style.width="100%";
+ document.getElementById("resultText").textContent=
+ "Cậu đã hoàn thành "+questions.length+
+ " câu hỏi! Điểm số: "+score+
+ ". Hy vọng cậu đã có một phút vui vẻ nhé! 🌷";
+}
+</script>
+
+</body>
+</html>
